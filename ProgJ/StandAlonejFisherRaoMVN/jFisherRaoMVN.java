@@ -1,5 +1,6 @@
 // Install the Jama directory in the current directory:
 // https://math.nist.gov/javanumerics/jama/
+// Frank.Nielsen@acm.org
 
 import Jama.*;
 
