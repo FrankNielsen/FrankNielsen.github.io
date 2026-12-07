@@ -1,0 +1,132 @@
+/* Nakamura Arithmetic-Harmonic Mean for HPD matrices */
+/* Frank.Nielsen@acm.org, December 2026 */
+/* in maxima, symbolic computer algebra system */
+/* Note: eigenvalues have very small non-zero imaginary values due to numerical errors */
+ 
+kill(all)$
+
+dim:3$
+
+randcomplex() :=
+    random(10) - 5 + %i*(random(10) - 5)$
+
+
+random_hpd(n) := block(
+    [A],
+    A : genmatrix(
+        lambda([i,j], randcomplex()),
+        n,n
+    ),
+    conjugate(transpose(A)) . A + ident(n)
+)$
+
+
+
+/* Arithmetic mean */
+AM(A,B) := (A+B)/2$
+
+/* Harmonic mean */
+HM(A,B) := 2*invert(invert(A)+invert(B))$
+
+/* Nakamura AHM iteration */
+nakamura_AHM(A,B,tol,maxiter) := block(
+    [Ak:A, Hk:B, Anext, Hnext, k:0, err:1],
+
+    while (k < maxiter and err > tol) do (
+        Anext : AM(Ak,Hk),
+        Hnext : HM(Ak,Hk),
+
+        err : float(norm(Anext-Hnext)),
+
+        Ak : Anext,
+        Hk : Hnext,
+        k : k+1
+    ),
+
+    print("Iterations:",k),
+    print("Final error:",err),
+
+    Ak
+)$
+
+H1 : random_hpd(dim)$
+H2 : random_hpd(dim)$
+
+/* Compute geometric mean */
+AHMG : nakamura_AHM(H1,H2,1.0e-12,100)$
+
+print("Nakamura AH mean:",AHMG)$
+
+/* Eigenvalues */
+EV_AHMG : map(
+    lambda([x],float(rectform(x))),
+    first(eigenvalues(AHMG))
+)$
+
+print("Eigenvalues:",EV_AHMG)$
+
+print("End of Nakamura AHM HPD");
+
+/*
+kill(all);
+
+
+dim:2$
+
+randcomplex() :=
+    random(10) - 5 + %i*(random(10) - 5)$
+
+
+random_hpd(n) := block(
+    [A],
+    A : genmatrix(
+        lambda([i,j], randcomplex()),
+        n,n
+    ),
+    conjugate(transpose(A)) . A + ident(n)
+)$
+
+H1 : random_hpd(dim)$
+H2 : random_hpd(dim)$
+
+is(equal(H1, conjugate(transpose(H1))));
+EV_H1 : map(
+    lambda([x],float(rectform(x))),
+    first(eigenvalues(H1))
+)$
+
+print("Eigenvalues:", EV_H1)$
+*/
+
+
+/* Hermitian matrix square root using eigendecomposition */
+matrix_sqrt(A) := block(
+    [ev, P, D, n],
+    n : length(A),
+    [ev,P] : eigenvectors(A),
+    D : zeromatrix(n,n),
+    for i:1 thru n do
+        D[i,i] : sqrt(ev[i]),
+    P . D . invert(P)
+)$
+
+/* Matrix geometric mean */
+geometric_mean(A,B) := block(
+    [Ahalf, Ainvhalf, C],
+
+    Ahalf : matrix_sqrt(A),
+    Ainvhalf : invert(Ahalf),
+
+    C : Ainvhalf . B . Ainvhalf,
+
+    Ahalf . matrix_sqrt(C) . Ahalf
+)$
+
+/* Compute geometric mean */
+G : geometric_mean(H1,H2)$
+
+print("Geometric mean:", G)$ 
+
+G-AHMG;
+
+ 

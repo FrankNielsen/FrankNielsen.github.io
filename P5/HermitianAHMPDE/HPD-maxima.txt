@@ -1,0 +1,30 @@
+kill(all)$
+
+randcomplex() :=
+    random(10) - 5 + %i*(random(10) - 5)$
+
+
+random_hpd(n) := block(
+    [A],
+    A : genmatrix(
+        lambda([i,j], randcomplex()),
+        n,n
+    ),
+    conjugate(transpose(A)) . A + ident(n)
+)$
+
+/* Harmonic mean of two matrices */
+harmonic_mean(A,B) := 
+    2 * invert(invert(A) + invert(B))$
+
+
+H1 : random_hpd(3)$
+H2 : random_hpd(3)$
+
+/* Compute harmonic mean */
+HM : harmonic_mean(H1,H2)$
+
+/* Display */
+print("H1 =", H1)$
+print("H2 =", H2)$
+print("Harmonic mean =", HM)$

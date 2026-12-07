@@ -1,0 +1,58 @@
+/* Generate a random complex number */
+randcomplex() :=
+    random(10) - 5 + %i*(random(10) - 5)$
+
+/* Generate a random 3x3 Hermitian matrix */
+random_hermitian(n) := block(
+    [H: zeromatrix(n,n)],
+    for i:1 thru n do
+        H[i,i] : random(10) - 5,
+    for i:1 thru n do
+        for j:i+1 thru n do (
+            H[i,j] : randcomplex(),
+            H[j,i] : conjugate(H[i,j])
+        ),
+    H
+)$
+
+/* Generate two matrices */
+H1 : random_hermitian(3)$
+H2 : random_hermitian(3)$
+
+/* Display */
+print("Hermitian matrix H1:", H1)$
+print("Hermitian matrix H2:", H2)$
+
+/* Verify Hermitian property */
+is(equal(H1, conjugate(transpose(H1))));
+is(equal(H2, conjugate(transpose(H2))));
+
+
+eigenvalues(H1);
+eigenvalues(H2);
+
+
+random_hpd(n) := block(
+    [A],
+    A : genmatrix(
+        lambda([i,j], randcomplex()),
+        n,n
+    ),
+    conjugate(transpose(A)) . A + ident(n)
+)$
+
+/* Harmonic mean of two matrices */
+harmonic_mean(A,B) := 
+    2 * invert(invert(A) + invert(B))$
+
+
+H1 : random_hpd(3)$
+H2 : random_hpd(3)$
+
+/* Compute harmonic mean */
+HM : harmonic_mean(H1,H2)$
+
+/* Display */
+print("H1 =", H1)$
+print("H2 =", H2)$
+print("Harmonic mean =", HM)$

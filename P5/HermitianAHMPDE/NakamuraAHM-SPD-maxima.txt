@@ -1,0 +1,95 @@
+/* Nakamura Arithmetic-Harmonic Mean for real SPD matrices */
+/* Frank.Nielsen@acm.org, December 2026 */
+/* in maxima, symbolic computer algebra system */
+ 
+kill(all)$
+
+dim:3$
+
+ 
+/* Random real SPD matrix of dimension d */
+random_spd(d) := block(
+    [A, H],
+
+    A : genmatrix(
+        lambda([i,j], random(10)-5),
+        d,d
+    ),
+
+    H : transpose(A) . A + ident(d),
+
+    H
+)$
+
+/* Arithmetic mean */
+AM(A,B) := (A+B)/2$
+
+/* Harmonic mean */
+HM(A,B) := 2*invert(invert(A)+invert(B))$
+
+
+/* Nakamura AHM iteration */
+NakamuraAHM(A,B,maxiter) := block(
+    [Ak:A, Hk:B, Anext, Hnext, k:0],
+
+    while (k < maxiter ) do (
+        Anext : bfloat(AM(Ak,Hk)),
+        Hnext : bfloat(HM(Ak,Hk)),
+        Ak : Anext,
+        Hk : Hnext,
+        k : k+1
+    ),
+    print("Iterations:",k),
+    Ak
+)$
+
+
+ 
+
+P1 : random_spd(dim)$
+P2 : random_spd(dim)$
+
+ 
+EV_P1 : map(
+    lambda([x],float(rectform(x))),
+    first(eigenvalues(P1))
+)
+
+EV_P2 : map(
+    lambda([x],float(rectform(x))),
+    first(eigenvalues(P2))
+)$
+
+
+/* Compute geometric mean */
+AHMG : NakamuraAHM(P1,P2,10);
+print("Nakamura Arithmetic-Harmonic mean:",AHMG)$
+/* Eigenvalues */
+EV_AHMG : map(
+    lambda([x],float(rectform(x))),
+    first(eigenvalues(AHMG))
+)$
+
+print("Eigenvalues:",EV_AHMG)$
+
+print("End of Nakamura AHM HPD");
+
+I : ident(dim)$
+
+sqrtP1: NakamuraAHM(P1,I,10);
+sqrtP1.sqrtP1-P1;
+ratsimp(%);
+
+
+
+H11 : nakamura_AHM(I,H1,1.0e-12,100)$
+
+H11.H11;
+
+
+P1:random_spd(dim);
+P2:random_spd(dim);
+AHMGSPD : nakamura_AHM(P1,P2,1.0e-12,100)$
+sqrtP1:nakamura_AHM(I,P1,1.0e-12,100)$
+sqrtP1.sqrtP1-P1;
+ratsimp(%);

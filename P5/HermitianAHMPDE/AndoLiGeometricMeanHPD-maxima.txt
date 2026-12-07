@@ -1,0 +1,54 @@
+kill(all)$
+load(linearalgebra)$
+
+
+dim:3$
+
+randcomplex() :=
+    random(10) - 5 + %i*(random(10) - 5)$
+
+
+random_hpd(n) := block(
+    [A],
+    A : genmatrix(
+        lambda([i,j], randcomplex()),
+        n,n
+    ),
+    conjugate(transpose(A)) . A + ident(n)
+)$
+
+/* Matrix square root */
+matrix_sqrt(A) := sqrtm(A)$
+
+H1 : random_hpd(dim)
+H2 : random_hpd(dim)$
+
+sqrtm(H1)
+
+
+
+/* Ando geometric mean */
+ando_li(A,B) := block(
+    [Ahalf, Ainvhalf, C],
+
+    Ahalf : matrix_sqrt(A),
+    Ainvhalf : invert(Ahalf),
+
+    C : Ainvhalf . B . Ainvhalf,
+
+    Ahalf . matrix_sqrt(C) . Ahalf
+)$
+
+
+
+
+G : ando_li(H1,H2)$
+
+print("Ando-Li geometric mean:", G)$
+
+EV_G : map(
+    lambda([x], float(rectform(x))),
+    first(eigenvalues(G))
+)$
+
+print("Eigenvalues:", EV_G)$

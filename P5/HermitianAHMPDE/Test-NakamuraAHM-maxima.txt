@@ -1,0 +1,68 @@
+/* Nakamura Arithmetic-Harmonic Mean for HPD matrices */
+/* Frank.Nielsen@acm.org, December 2026 */
+/* in maxima, symbolic computer algebra system */
+/* Note: eigenvalues have very small non-zero imaginary values due to numerical errors */
+ 
+kill(all)$
+
+dim:3$
+
+randcomplex() :=
+    random(10) - 5 + %i*(random(10) - 5)$
+
+
+random_hpd(n) := block(
+    [A],
+    A : genmatrix(
+        lambda([i,j], randcomplex()),
+        n,n
+    ),
+    conjugate(transpose(A)) . A + ident(n)
+)$
+
+
+
+/* Arithmetic mean */
+AM(A,B) := (A+B)/2$
+
+/* Harmonic mean */
+HM(A,B) := 2*invert(invert(A)+invert(B))$
+
+/* Nakamura AHM iteration */
+nakamura_AHM(A,B,tol,maxiter) := block(
+    [Ak:A, Hk:B, Anext, Hnext, k:0, err:1],
+
+    while (k < maxiter and err > tol) do (
+        Anext : AM(Ak,Hk),
+        Hnext : HM(Ak,Hk),
+
+        err : float(norm(Anext-Hnext)),
+
+        Ak : Anext,
+        Hk : Hnext,
+        k : k+1
+    ),
+
+    print("Iterations:",k),
+    print("Final error:",err),
+
+    Ak
+)$
+
+H1 : random_hpd(dim)$
+H2 : random_hpd(dim)$
+
+/* Compute geometric mean */
+AHMG : nakamura_AHM(H1,H2,1.0e-12,100)$
+
+print("Nakamura AH mean:",AHMG)$
+
+/* Eigenvalues */
+EV_AHMG : map(
+    lambda([x],float(rectform(x))),
+    first(eigenvalues(AHMG))
+)$
+
+print("Eigenvalues:",EV_AHMG)$
+
+print("End of Nakamura AHM HPD");
