@@ -1,0 +1,77 @@
+/* Nakamura Arithmetic-Harmonic Mean for Hermitian Positive-Definite (HPD) matrices */
+/* Frank.Nielsen@acm.org, December 2026 */
+/* in maxima, symbolic computer algebra system */
+ 
+kill(all)$
+
+dim:2$
+nbiter:5;
+
+randcomplex() :=
+    random(10) - 5 + %i*(random(10) - 5)$
+
+
+random_hpd(n) := block(
+    [A],
+    A : genmatrix(
+        lambda([i,j], randcomplex()),
+        n,n
+    ),
+    conjugate(transpose(A)) . A + ident(n)
+)$
+
+
+/* Arithmetic mean */
+AM(A,B) := (A+B)/2$
+
+/* Harmonic mean */
+HM(A,B) := 2*invert(invert(A)+invert(B))$
+
+
+/* Nakamura AHM iteration */
+NakamuraAHM(A,B,maxiter) := block(
+    [Ak:A, Hk:B, Anext, Hnext, k:0],
+
+    while (k < maxiter ) do (
+        Anext : float(AM(Ak,Hk)),
+        Hnext : float(HM(Ak,Hk)),
+        Ak : Anext,
+        Hk : Hnext,
+        k : k+1
+    ),
+    Ak
+)$
+
+matrix_sqrt(M):= NakamuraAHM(M,I,nbiter);
+
+
+ /* Ando geometric mean */
+AndoLi(A,B) := block(
+    [Ahalf, Ainvhalf, C],
+
+    Ahalf : matrix_sqrt(A),
+    Ainvhalf : invert(Ahalf),
+
+    C : Ainvhalf . B . Ainvhalf,
+
+    Ahalf . matrix_sqrt(C) . Ahalf
+)$
+
+
+H1 : random_hpd(dim)$
+H2 : random_hpd(dim)$
+
+
+float(HM(H1,H2));
+
+sqrtH1:matrix_sqrt(H1);
+
+
+/* Compute geometric mean */
+AHMG : NakamuraAHM(H1,H2,nbiter);
+
+/* closed-form formula */
+AndoLiMean:  AndoLi(H1,H2);
+
+bfloat(AHMG-AndoLiMean);
+

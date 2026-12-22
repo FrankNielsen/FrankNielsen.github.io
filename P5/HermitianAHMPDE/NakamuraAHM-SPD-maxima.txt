@@ -39,7 +39,6 @@ NakamuraAHM(A,B,maxiter) := block(
         Hk : Hnext,
         k : k+1
     ),
-    print("Iterations:",k),
     Ak
 )$
 
@@ -77,8 +76,25 @@ print("End of Nakamura AHM HPD");
 I : ident(dim)$
 
 sqrtP1: NakamuraAHM(P1,I,10);
-sqrtP1.sqrtP1-P1;
-ratsimp(%);
+bfloat((sqrtP1.sqrtP1)-P1);
+ 
+matrix_sqrt(M):= NakamuraAHM(M,I,10);
+ 
+ /* Ando geometric mean */
+AndoLi(A,B) := block(
+    [Ahalf, Ainvhalf, C],
+
+    Ahalf : matrix_sqrt(A),
+    Ainvhalf : invert(Ahalf),
+
+    C : Ainvhalf . B . Ainvhalf,
+
+    Ahalf . matrix_sqrt(C) . Ahalf
+)$
+
+bfloat(AndoLi(P1,P2)-AHMG);
+
+
 
 
 

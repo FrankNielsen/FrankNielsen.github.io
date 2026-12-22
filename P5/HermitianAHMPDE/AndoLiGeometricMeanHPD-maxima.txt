@@ -18,12 +18,33 @@ random_hpd(n) := block(
 )$
 
 /* Matrix square root */
-matrix_sqrt(A) := sqrtm(A)$
+matrix_sqrt(A, tol, maxiter) := block(
+    [n, X, Xnew, err, k],
 
-H1 : random_hpd(dim)
+    n : length(A),
+    X : A,
+    err : 1,
+    k : 0,
+
+    while (k < maxiter and err > tol) do (
+        Xnew : (X + invert(X) . A)/2,
+        err : float(
+            sqrt(sum(
+                sum(abs(Xnew[i,j]-X[i,j])^2,j,1,n),
+                i,1,n
+            ))
+        ),
+        X : Xnew,
+        k : k+1
+    ),
+
+    X
+)$
+
+H1 : random_hpd(dim);
 H2 : random_hpd(dim)$
+matrix_sqrt(H1,1.0e-5,20);
 
-sqrtm(H1)
 
 
 

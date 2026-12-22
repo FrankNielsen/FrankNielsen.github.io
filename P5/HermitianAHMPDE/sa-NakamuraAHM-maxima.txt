@@ -1,7 +1,7 @@
 /* Nakamura Arithmetic-Harmonic Mean for HPD matrices */
 /* Frank.Nielsen@acm.org, December 2026 */
-/* in maxima, symbolic computer algebra system */
-/* Note: eigenvalues have very small non-zero imaginary values due to numerical errors */
+/* Code in maxima, symbolic computer algebra system */
+/* Note: eigenvalues may have very small non-zero imaginary values due to numerical errors */
  
 kill(all)$
 

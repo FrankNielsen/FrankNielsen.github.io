@@ -16,6 +16,10 @@ random_hpd(n) := block(
 /* Harmonic mean of two matrices */
 harmonic_mean(A,B) := 
     2 * invert(invert(A) + invert(B))$
+	
+/* Arithmetic mean of two matrices */
+arithmetic_mean(A,B) := (A+B)/2$
+
 
 
 H1 : random_hpd(3)$
@@ -28,3 +32,9 @@ HM : harmonic_mean(H1,H2)$
 print("H1 =", H1)$
 print("H2 =", H2)$
 print("Harmonic mean =", HM)$
+
+ 
+EV : first(eigenvalues(HM))$
+EV_float : map(lambda([x], float(rectform(x))), EV)$
+
+print("Eigenvalues (float):", EV_float)$

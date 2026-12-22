@@ -20,7 +20,19 @@ random_hpd(n) := block(
     conjugate(transpose(A)) . A + ident(n)
 )$
 
+/* Random real SPD matrix of dimension d */
+random_spd(d) := block(
+    [A, H],
 
+    A : genmatrix(
+        lambda([i,j], random(10)-5),
+        d,d
+    ),
+
+    H : transpose(A) . A + ident(d),
+
+    H
+)$
 
 /* Arithmetic mean */
 AM(A,B) := (A+B)/2$
@@ -66,3 +78,16 @@ EV_AHMG : map(
 print("Eigenvalues:",EV_AHMG)$
 
 print("End of Nakamura AHM HPD");
+
+I : ident(dim)$
+H11 : nakamura_AHM(I,H1,1.0e-12,100)$
+
+H11.H11;
+
+
+P1:random_spd(dim);
+P2:random_spd(dim);
+AHMGSPD : nakamura_AHM(P1,P2,1.0e-12,100)$
+sqrtP1:nakamura_AHM(I,P1,1.0e-12,100)$
+sqrtP1.sqrtP1-P1;
+ratsimp(%);
